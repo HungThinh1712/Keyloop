@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Services/AppointmentService/AppointmentService.Domain/AppointmentService.Domain.csproj" />
+    <ProjectReference Include="../../src/Services/AppointmentService/AppointmentService.Infrastructure/AppointmentService.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Services/ResourceService/ResourceService.Domain/ResourceService.Domain.csproj" />
+    <ProjectReference Include="../../src/Services/ResourceService/ResourceService.Infrastructure/ResourceService.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Services/CustomerService/CustomerService.Domain/CustomerService.Domain.csproj" />
+    <ProjectReference Include="../../src/Services/VehicleService/VehicleService.Domain/VehicleService.Domain.csproj" />
+    <ProjectReference Include="../../src/Services/DealershipService/DealershipService.Domain/DealershipService.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

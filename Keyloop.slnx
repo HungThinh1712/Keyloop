@@ -1,0 +1,58 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Application/BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Domain/BuildingBlocks.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Infrastructure/BuildingBlocks.Infrastructure.csproj" />
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Messaging/BuildingBlocks.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/BuildingBlocks.Observability/BuildingBlocks.Observability.csproj" />
+  </Folder>
+  <Folder Name="/src/Contracts/">
+    <Project Path="src/Contracts/IntegrationEvents/IntegrationEvents.csproj" />
+  </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/ApiGateway/ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/AppointmentService/">
+    <Project Path="src/Services/AppointmentService/AppointmentService.API/AppointmentService.API.csproj" />
+    <Project Path="src/Services/AppointmentService/AppointmentService.Application/AppointmentService.Application.csproj" />
+    <Project Path="src/Services/AppointmentService/AppointmentService.Domain/AppointmentService.Domain.csproj" />
+    <Project Path="src/Services/AppointmentService/AppointmentService.Infrastructure/AppointmentService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/CustomerService/">
+    <Project Path="src/Services/CustomerService/CustomerService.API/CustomerService.API.csproj" />
+    <Project Path="src/Services/CustomerService/CustomerService.Application/CustomerService.Application.csproj" />
+    <Project Path="src/Services/CustomerService/CustomerService.Domain/CustomerService.Domain.csproj" />
+    <Project Path="src/Services/CustomerService/CustomerService.Infrastructure/CustomerService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/DealershipService/">
+    <Project Path="src/Services/DealershipService/DealershipService.API/DealershipService.API.csproj" />
+    <Project Path="src/Services/DealershipService/DealershipService.Application/DealershipService.Application.csproj" />
+    <Project Path="src/Services/DealershipService/DealershipService.Domain/DealershipService.Domain.csproj" />
+    <Project Path="src/Services/DealershipService/DealershipService.Infrastructure/DealershipService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/NotificationService/">
+    <Project Path="src/Services/NotificationService/NotificationService.API/NotificationService.API.csproj" />
+    <Project Path="src/Services/NotificationService/NotificationService.Application/NotificationService.Application.csproj" />
+    <Project Path="src/Services/NotificationService/NotificationService.Domain/NotificationService.Domain.csproj" />
+    <Project Path="src/Services/NotificationService/NotificationService.Infrastructure/NotificationService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/ResourceService/">
+    <Project Path="src/Services/ResourceService/ResourceService.API/ResourceService.API.csproj" />
+    <Project Path="src/Services/ResourceService/ResourceService.Application/ResourceService.Application.csproj" />
+    <Project Path="src/Services/ResourceService/ResourceService.Domain/ResourceService.Domain.csproj" />
+    <Project Path="src/Services/ResourceService/ResourceService.Infrastructure/ResourceService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/VehicleService/">
+    <Project Path="src/Services/VehicleService/VehicleService.API/VehicleService.API.csproj" />
+    <Project Path="src/Services/VehicleService/VehicleService.Application/VehicleService.Application.csproj" />
+    <Project Path="src/Services/VehicleService/VehicleService.Domain/VehicleService.Domain.csproj" />
+    <Project Path="src/Services/VehicleService/VehicleService.Infrastructure/VehicleService.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AppointmentService.UnitTests/AppointmentService.UnitTests.csproj" />
+    <Project Path="tests/ArchitectureTests/ArchitectureTests.csproj" />
+    <Project Path="tests/ResourceService.UnitTests/ResourceService.UnitTests.csproj" />
+  </Folder>
+</Solution>

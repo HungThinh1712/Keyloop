@@ -1,0 +1,142 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: keyloop
+      POSTGRES_PASSWORD: keyloop
+      POSTGRES_DB: keyloop
+    ports: ["5432:5432"]
+    volumes: ["./deploy/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keyloop"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.63
+    ports: ["16686:16686"]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.136.0
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes: ["./deploy/otel/config.yaml:/etc/otel/config.yaml:ro"]
+    ports: ["4317:4317", "8889:8889"]
+    depends_on: [jaeger]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes: ["./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes: ["./deploy/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro"]
+
+  customer-service:
+    build: { context: ., dockerfile: Dockerfile, args: { PROJECT: src/Services/CustomerService/CustomerService.API/CustomerService.API.csproj, DLL: CustomerService.API.dll } }
+    environment: &service-env
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=customerdb;Username=keyloop;Password=keyloop
+      ConnectionStrings__Redis: redis:6379
+      RabbitMq__Host: rabbitmq
+      OpenTelemetry__OtlpEndpoint: http://otel-collector:4317
+      Jwt__SigningKey: keyloop-dev-signing-key-change-me-32b
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["8081:8080"]
+
+  vehicle-service:
+    build: { context: ., dockerfile: Dockerfile, args: { PROJECT: src/Services/VehicleService/VehicleService.API/VehicleService.API.csproj, DLL: VehicleService.API.dll } }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=vehicledb;Username=keyloop;Password=keyloop
+    depends_on:
+      postgres: { condition: service_healthy }
+    ports: ["8082:8080"]
+
+  dealership-service:
+    build: { context: ., dockerfile: Dockerfile, args: { PROJECT: src/Services/DealershipService/DealershipService.API/DealershipService.API.csproj, DLL: DealershipService.API.dll } }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=dealershipdb;Username=keyloop;Password=keyloop
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    ports: ["8083:8080"]
+
+  resource-service:
+    build: { context: ., dockerfile: Dockerfile, args: { PROJECT: src/Services/ResourceService/ResourceService.API/ResourceService.API.csproj, DLL: ResourceService.API.dll } }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=resourcedb;Username=keyloop;Password=keyloop
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    ports: ["8084:8080"]
+
+  appointment-service:
+    build: { context: ., dockerfile: Dockerfile, args: { PROJECT: src/Services/AppointmentService/AppointmentService.API/AppointmentService.API.csproj, DLL: AppointmentService.API.dll } }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=appointmentdb;Username=keyloop;Password=keyloop
+      Services__Customer: http://customer-service:8080
+      Services__Vehicle: http://vehicle-service:8080
+      Services__Dealership: http://dealership-service:8080
+      Services__Resource: http://resource-service:8080
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      customer-service: { condition: service_started }
+      vehicle-service: { condition: service_started }
+      dealership-service: { condition: service_started }
+      resource-service: { condition: service_started }
+    ports: ["8085:8080"]
+
+  notification-service:
+    build: { context: ., dockerfile: Dockerfile, args: { PROJECT: src/Services/NotificationService/NotificationService.API/NotificationService.API.csproj, DLL: NotificationService.API.dll } }
+    environment:
+      <<: *service-env
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=notificationdb;Username=keyloop;Password=keyloop
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    ports: ["8086:8080"]
+
+  api-gateway:
+    build: { context: ., dockerfile: Dockerfile, args: { PROJECT: src/Gateway/ApiGateway/ApiGateway.csproj, DLL: ApiGateway.dll } }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      Jwt__SigningKey: keyloop-dev-signing-key-change-me-32b
+      ReverseProxy__Clusters__appointment__Destinations__d1__Address: http://appointment-service:8080/
+      ReverseProxy__Clusters__resource__Destinations__d1__Address: http://resource-service:8080/
+      ReverseProxy__Clusters__customer__Destinations__d1__Address: http://customer-service:8080/
+      ReverseProxy__Clusters__vehicle__Destinations__d1__Address: http://vehicle-service:8080/
+      ReverseProxy__Clusters__dealership__Destinations__d1__Address: http://dealership-service:8080/
+    depends_on: [appointment-service, resource-service, customer-service, vehicle-service, dealership-service]
+    ports: ["8080:8080"]

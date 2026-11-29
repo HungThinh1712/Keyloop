@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: keyloop
+    static_configs:
+      - targets: ["customer-service:8080", "vehicle-service:8080", "dealership-service:8080", "resource-service:8080", "appointment-service:8080", "notification-service:8080"]
+    metrics_path: /metrics
